@@ -95,3 +95,49 @@ npm test -- --runInBand
 ```
 
 Run these commands after installing dependencies. This source bundle has not been built against your live Neon database; verify the build and API behavior in your environment before submission.
+
+## Week 3 — Patron catalogue frontend
+
+The `client/` folder contains the React + Vite patron-facing catalogue. It uses the existing NestJS API and does not require a database schema change.
+
+### Frontend setup (Windows CMD or PowerShell)
+
+Open a second terminal while the API is running:
+
+```bash
+cd client
+npm install
+```
+
+The included `client/.env` points to the local API. If you need to recreate it, copy `client/.env.example` to `client/.env` and set:
+
+```env
+VITE_API_URL=http://localhost:3000
+```
+
+Start the frontend:
+
+```bash
+npm run dev
+```
+
+Open the local URL printed by Vite (normally `http://localhost:5173`). Keep the NestJS API running in the other terminal at `http://localhost:3000`.
+
+### Week 3 features
+
+- `/` renders the catalogue, search bar, genre filter, and sort control.
+- `/books/:id` renders the complete book details returned by the API.
+- Search is debounced by 350 ms and clears its previous timeout when the input changes or the component unmounts.
+- Book listing requests use `GET /books?genreId=...&search=...` (with page 1 and limit 100); the UI handles the API's `{ data, meta }` response.
+- Genre options load from `GET /genres`.
+- Loading skeletons, retryable error states, and empty results are included.
+- Sorting by title or author is performed in the browser after the API response.
+
+### Run the frontend production build
+
+```bash
+cd client
+npm run build
+```
+
+The frontend expects the API to be available at the URL configured in `VITE_API_URL`. The API already enables CORS in `api/src/main.ts`.
