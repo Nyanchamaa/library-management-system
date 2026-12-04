@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getBook } from '../services/api.js';
+import { useReadingList } from '../context/ReadingListContext.jsx';
 
 export default function BookDetail() {
   const { id } = useParams();
+  const { readingList, addBook, removeBook } = useReadingList();
   const [book, setBook] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -22,6 +24,7 @@ export default function BookDetail() {
   if (loading) return <div className="detail-container"><div className="detail-skeleton shimmer" /><p className="loading-copy">Loading book details…</p></div>;
   if (error) return <div className="detail-container"><div className="message-panel error-panel"><h2>Book unavailable</h2><p>{error}</p><Link className="text-link" to="/">Back to catalogue</Link></div></div>;
   if (!book) return null;
+  const isSaved = readingList.some((item) => String(item.id) === String(book.id));
 
   return (
     <div className="detail-container">
@@ -33,6 +36,7 @@ export default function BookDetail() {
           <span className="genre-label detail-genre">{book.genre?.name || 'Uncategorised'}</span>
           <h1>{book.title}</h1>
           <p className="detail-byline">Written by <strong>{book.author}</strong></p>
+          <button className="primary-button" onClick={() => isSaved ? removeBook(book.id) : addBook({ id: book.id, title: book.title, author: book.author })}>{isSaved ? 'Remove from reading list' : 'Add to reading list'}</button>
           <div className="detail-rule" />
           <h2>About this book</h2>
           <p className="description">{book.description || 'No description has been added for this book yet.'}</p>

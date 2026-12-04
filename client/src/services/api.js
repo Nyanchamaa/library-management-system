@@ -39,3 +39,31 @@ export function getBook(id) {
 export function getGenres() {
   return request('/genres');
 }
+
+export function login(credentials) {
+  return request('/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(credentials),
+  });
+}
+
+export function register(details) {
+  return request('/auth/register', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(details),
+  });
+}
+
+export function createSpaceBooking(booking) {
+  const token = localStorage.getItem('access_token');
+  return request('/spaces/bookings', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify(booking),
+  });
+}
