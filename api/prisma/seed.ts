@@ -159,6 +159,15 @@ async function main() {
     }
   }
 
+  const spaces = [
+    { name: 'Quiet Study Room', description: 'Quiet individual study room', capacity: 1 },
+    { name: 'Group Study Room', description: 'Room for collaborative study', capacity: 6 },
+    { name: 'Computer Lab', description: 'Shared computer workspace', capacity: 12 },
+  ];
+  for (const space of spaces) {
+    await prisma.space.upsert({ where: { name: space.name }, update: {}, create: space });
+  }
+
   console.log('Database seeding completed!');
 }
 
